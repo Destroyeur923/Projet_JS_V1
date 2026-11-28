@@ -16,7 +16,9 @@ export default function DataTable({ columns, rows }) {
         {rows.map((row) => (
           <tr key={row.id}>
             {columns.map((col) => (
-              <td key={col.key}>{row[col.key]}</td>
+              <td key={col.key}>
+                {col.render ? col.render(row) : row[col.key]}
+              </td>
             ))}
           </tr>
         ))}
