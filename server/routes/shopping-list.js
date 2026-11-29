@@ -7,8 +7,15 @@ const router = new Router();
 
 
 router.use(checkAuth);
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// admin abuse !!! nn je rigole 
+// verifie le format de :id avant toutes les routes qui l'utilisent
+router.param("id", (req, res, next, id) => {
+  if (!UUID_REGEX.test(id)) return res.sendStatus(422);
+  next();
+});
+
+// admin 
 function canAccess(list, user) {
   return list.ownerId === user.id || user.role === "ADMIN";
 }
