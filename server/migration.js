@@ -3,6 +3,7 @@ import User from "./models/user.js";
 import Ingredient from "./models/ingredient.js";
 import Recipe from "./models/recipe.js";
 import RecipeIngredient from "./models/recipe_ingredient.js";
+import ShoppingList from "./models/shopping_list.js";
 
 db
     .sync({ alter: true})
