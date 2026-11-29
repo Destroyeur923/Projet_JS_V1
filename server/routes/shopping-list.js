@@ -26,5 +26,40 @@ router.get("/:id", async (req, res) => {
   if (!list || !canAccess(list, req.user)) return res.sendStatus(404);
   res.json(list);
 });
+router.post("/", async (req, res) => {
+  try {
+    const list = await ShoppingList.create({
+      name: req.body.name,
+      ownerId: req.user.id,
+    });
+    res.status(201).json(list);
+  } catch (error) {
+    if (error.name === "SequelizeValidationError") {
+      return res.status(422).json(error.errors.map((e) => e.message));
+    }
+    res.sendStatus(500);
+  }
+});
+
+router.patch("/:id", async (req, res) => {
+  const list = await ShoppingList.findByPk(req.params.id);
+  if (!list || !canAccess(list, req.user)) return res.sendStatus(404);
+  try {
+    await list.update({ name: req.body.name });
+    res.json(list);
+  } catch (error) {
+    if (error.name === "SequelizeValidationError") {
+      return res.status(422).json(error.errors.map((e) => e.message));
+    }
+    res.sendStatus(500);
+  }
+});
+
+router.delete("/:id", async (req, res) => {
+  const list = await ShoppingList.findByPk(req.params.id);
+  if (!list || !canAccess(list, req.user)) return res.sendStatus(404);
+  await list.destroy();
+  res.sendStatus(204);
+});
 
 export default router;
