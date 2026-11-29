@@ -32,13 +32,15 @@ export default function ShoppingLists() {
   return (
     <div>
       <h2>Mes listes de courses</h2>
-      <DataTable columns={columns} rows={lists} />
+      <DataTable columns={columns} rows={lists} searchable/>
       <ConfirmModal
         open={listToDelete !== null}
         message={`Supprimer la liste "${listToDelete?.name}" ?`}
         onConfirm={handleConfirmDelete}
         onCancel={() => setListToDelete(null)}
+        
       />
     </div>
+    
   );
 }
