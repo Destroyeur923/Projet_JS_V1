@@ -7,6 +7,8 @@ export default function ShoppingLists() {
   const [error, setError] = useState(null);
   const [listToDelete, setListToDelete] = useState(null);
   const token = localStorage.getItem("token");
+  const [newName, setNewName] = useState("");
+  const [formError, setFormError] = useState(null);
 
   useEffect(() => {
     fetch("/api/shopping-lists", {
@@ -29,6 +31,25 @@ export default function ShoppingLists() {
         setLists((oldLists) => oldLists.filter((list) => list.id !== listToDelete.id));
       }
       setListToDelete(null);
+    });
+  }
+    function handleCreate(event) {
+    event.preventDefault();
+    fetch("/api/shopping-lists", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ name: newName }),
+    }).then(async (response) => {
+      if (response.status === 201) {
+        const list = await response.json();
+        setLists((oldLists) => [list, ...oldLists]);
+        setNewName("");
+        setFormError(null);
+      } else if (response.status === 422) {
+        setFormError("Le nom de la liste est obligatoire.");
+      } else {
+        setFormError("Erreur lors de la création.");
+      }
     });
   }
 
@@ -54,6 +75,16 @@ export default function ShoppingLists() {
   return (
     <div>
       <h2>Mes listes de courses</h2>
+            <form onSubmit={handleCreate}>
+             <input
+               name="name"
+               placeholder="Nom de la nouvelle liste"
+               value={newName}
+               onChange={(e) => setNewName(e.target.value)}
+             />
+             <button type="submit">Créer</button>
+             </form>
+      {formError && <p>{formError}</p>}
       <DataTable columns={columns} rows={lists} searchable />
       <ConfirmModal
         open={listToDelete !== null}
