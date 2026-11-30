@@ -1,23 +1,79 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import Login from './views/Login'
+import ShoppingLists from './views/ShoppingLists'
 
 
 function App() {
-  const [status, setStatus] = useState('chargement...')
+  const [user, setUser] = useState(null)
+  const [chargement, setChargement] = useState(true)
+  const [page, setPage] = useState('listes')
+
+
+
+
+
 
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
+    const token = localStorage.getItem('token')
+
+
+    if (!token) return setChargement(false)
+
+    let ok
+
+    fetch('/api/security/me', {
+      headers: { Authorization: 'Bearer ' + token }
+    })
+      .then((res)=>{
+        ok = res.ok
+        return res.json()
+      })
+
       
-      .then((data) => setStatus(data.status))
-      .catch(() => setStatus('injoignable'))
+      .then((data)=>{
+        if (ok) setUser(data)
+        else localStorage.removeItem('token')
+
+        setChargement(false)
+      })
+      .catch(()=>setChargement(false))
   }, [])
+
+
+  function deconnexion() {
+    localStorage.removeItem('token')
+    setUser(null)
+  }
+
+
+
+
+  if (chargement) return <p>chargement...</p>
+
+
+
+  if (!user) return <Login onLogin={setUser} />
+
+
 
   return (
     <div>
       <h1>Recettes et liste de courses</h1>
-      <p>Api :{status}</p>
+
+      <p>
+        Vous etes connecte en tant que {user.username} ({user.role}){' '}
+        <button onClick={deconnexion}> se deconnecter</button>
+      </p>
+
+      <nav>
+        <button onClick={() => setPage('listes')}>Mes listes</button>
+        {user.role === 'ADMIN' && <button onClick={() => setPage('admin')}>Administration</button>}
+      </nav>
+
+      {page === 'listes' && <ShoppingLists />}
+      {page === 'admin' && <p>test</p>}
     </div>
   )
 }
