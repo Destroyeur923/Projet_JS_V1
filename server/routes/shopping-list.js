@@ -68,5 +68,65 @@ router.delete("/:id", async (req, res) => {
   await list.destroy();
   res.sendStatus(204);
 });
+// verifie aussi le format de :itemId
+router.param("itemId", (req, res, next, itemId) => {
+  if (!UUID_REGEX.test(itemId)) return res.sendStatus(422);
+  next();
+});
+
+router.post("/:id/items", async (req, res) => {
+  const list = await ShoppingList.findByPk(req.params.id);
+  if (!list || !canAccess(list, req.user)) return res.sendStatus(404);
+  if (!UUID_REGEX.test(req.body.ingredientId ?? "")) return res.sendStatus(422);
+  try {
+    const item = await ShoppingListItem.create({
+      shoppingListId: list.id,
+      ingredientId: req.body.ingredientId,
+      quantity: req.body.quantity,
+    });
+    res.status(201).json(item);
+  } catch (error) {
+    if (error.name === "SequelizeValidationError") {
+      return res.status(422).json(error.errors.map((e) => e.message));
+    }
+    if (error.name === "SequelizeForeignKeyConstraintError") {
+      return res.status(422).json(["Ingredient inconnu"]);
+    }
+    res.sendStatus(500);
+  }
+});
+
+router.patch("/:id/items/:itemId", async (req, res) => {
+  const list = await ShoppingList.findByPk(req.params.id);
+  if (!list || !canAccess(list, req.user)) return res.sendStatus(404);
+  const item = await ShoppingListItem.findOne({
+    where: { id: req.params.itemId, shoppingListId: list.id },
+  });
+  if (!item) return res.sendStatus(404);
+
+  const changes = {};
+  if (req.body.quantity !== undefined) changes.quantity = req.body.quantity;
+  if (req.body.checked !== undefined) changes.checked = req.body.checked;
+  try {
+    await item.update(changes);
+    res.json(item);
+  } catch (error) {
+    if (error.name === "SequelizeValidationError") {
+      return res.status(422).json(error.errors.map((e) => e.message));
+    }
+    res.sendStatus(500);
+  }
+});
+
+router.delete("/:id/items/:itemId", async (req, res) => {
+  const list = await ShoppingList.findByPk(req.params.id);
+  if (!list || !canAccess(list, req.user)) return res.sendStatus(404);
+  const item = await ShoppingListItem.findOne({
+    where: { id: req.params.itemId, shoppingListId: list.id },
+  });
+  if (!item) return res.sendStatus(404);
+  await item.destroy();
+  res.sendStatus(204);
+});
 
 export default router;
