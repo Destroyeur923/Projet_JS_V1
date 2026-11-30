@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import './App.css'
 import Login from './views/Login'
 import ShoppingLists from './views/ShoppingLists'
+import Admin from './views/Admin'
 
 
 function App() {
@@ -73,7 +74,7 @@ function App() {
       </nav>
 
       {page === 'listes' && <ShoppingLists />}
-      {page === 'admin' && <p>test</p>}
+      {page === 'admin' && user.role === 'ADMIN' && <Admin user={user} />}
     </div>
   )
 }
