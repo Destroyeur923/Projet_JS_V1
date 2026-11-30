@@ -39,7 +39,7 @@ router.get("/:id", async (req, res) => {
     res.json(ingredient);});
 
 router.patch("/:id", checkRole("ADMIN"),async(req,res)=> {
-    const ingredient =await Ingredient.findByPk(req,params.id);
+    const ingredient =await Ingredient.findByPk(req.params.id);
     if (!ingredient) return res.sendStatus(404);
 
     const { name, unit } = req.body;
