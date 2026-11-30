@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import DataTable from "../components/DataTable";
 import ConfirmModal from "../components/ConfirmModal";
+import ShoppingListDetail from "./ShoppingListDetail";
 
 export default function ShoppingLists() {
   const [lists, setLists] = useState();
@@ -9,6 +10,7 @@ export default function ShoppingLists() {
   const token = localStorage.getItem("token");
   const [newName, setNewName] = useState("");
   const [formError, setFormError] = useState(null);
+  const [selectedListId, setSelectedListId] = useState(null);
 
   useEffect(() => {
     fetch("/api/shopping-lists", {
@@ -64,13 +66,21 @@ export default function ShoppingLists() {
       key: "actions",
       label: "Actions",
       render: (list) => (
-        <button onClick={() => setListToDelete(list)}>Supprimer</button>
+        <>
+        <button onClick={() => setSelectedListId(list.id)}>Ouvrir</button>
+        <button onClick={() => setListToDelete(list)}>Supprimer</button> 
+        </>
       ),
     },
   ];
 
   if (error) return <p>{error}</p>;
   if (lists === undefined) return <p>Chargement...</p>;
+
+  if (selectedListId) {
+    return <ShoppingListDetail listId={selectedListId} onBack={() => setSelectedListId(null)} />;
+  }
+
 
   return (
     <div>
