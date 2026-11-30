@@ -6,6 +6,11 @@ import checkRole from "../middlewares/check-role.js";
 
 const router =new Router();
 router.use(checkAuth);
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+router.param("id", (req, res, next, id) => {
+    if (!UUID_REGEX.test(id)) return res.sendStatus(422);
+    next();
+});
 
 router.get("", async (req, res) => {
     const ingredients = await Ingredient.findAll({
