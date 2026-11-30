@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import DataTable from "../components/DataTable";
-
+import ConfirmModal from "../components/ConfirmModal";
 
 export default function ShoppingListDetail({ listId, onBack }) {
   const [list, setList] = useState();
   const [error, setError] = useState(null);
+  const [ingredients, setIngredients] = useState([]);
+  const [newIngredientId, setNewIngredientId] = useState("");
+  const [newQuantity, setNewQuantity] = useState("");
+  const [formError, setFormError] = useState(null);
+  const [itemToDelete, setItemToDelete] = useState(null);
   const token = localStorage.getItem("token");
 
   useEffect(() => {
@@ -17,6 +22,12 @@ export default function ShoppingListDetail({ listId, onBack }) {
       })
       .then((data) => setList(data))
       .catch(() => setError("Liste introuvable."));
+
+    fetch("/api/ingredients", {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((response) => response.json())
+      .then((data) => setIngredients(data));
   }, [listId, token]);
 
   function handleToggle(item) {
@@ -36,6 +47,41 @@ export default function ShoppingListDetail({ listId, onBack }) {
     });
   }
 
+  function handleAdd(event) {
+    event.preventDefault();
+    fetch(`/api/shopping-lists/${listId}/items`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ ingredientId: newIngredientId, quantity: Number(newQuantity) }),
+    }).then(async (response) => {
+      if (response.status === 201) {
+        const item = await response.json();
+        const ingredient = ingredients.find((i) => i.id === item.ingredientId);
+        setList((oldList) => ({ ...oldList, items: [...oldList.items, { ...item, ingredient }] }));
+        setNewIngredientId("");
+        setNewQuantity("");
+        setFormError(null);
+      } else {
+        setFormError("Choisis un ingrédient et une quantité valide.");
+      }
+    });
+  }
+
+  function handleConfirmDelete() {
+    fetch(`/api/shopping-lists/${listId}/items/${itemToDelete.id}`, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token },
+    }).then((response) => {
+      if (response.ok) {
+        setList((oldList) => ({
+          ...oldList,
+          items: oldList.items.filter((i) => i.id !== itemToDelete.id),
+        }));
+      }
+      setItemToDelete(null);
+    });
+  }
+
   const columns = [
     {
       key: "checked",
@@ -50,6 +96,11 @@ export default function ShoppingListDetail({ listId, onBack }) {
       label: "Quantité",
       render: (item) => item.quantity + " " + item.ingredient.unit,
     },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (item) => <button onClick={() => setItemToDelete(item)}>Supprimer</button>,
+    },
   ];
 
   if (error) return <p>{error} <button onClick={onBack}>Retour</button></p>;
@@ -59,7 +110,36 @@ export default function ShoppingListDetail({ listId, onBack }) {
     <div>
       <button onClick={onBack}>← Retour</button>
       <h2>{list.name}</h2>
+
+      <form onSubmit={handleAdd}>
+        <select value={newIngredientId} onChange={(e) => setNewIngredientId(e.target.value)}>
+          <option value="">-- Ingrédient --</option>
+          {ingredients.map((ingredient) => (
+            <option key={ingredient.id} value={ingredient.id}>
+              {ingredient.name} ({ingredient.unit})
+            </option>
+          ))}
+        </select>
+        <input
+          type="number"
+          min="0"
+          step="any"
+          placeholder="Quantité"
+          value={newQuantity}
+          onChange={(e) => setNewQuantity(e.target.value)}
+        />
+        <button type="submit">Ajouter</button>
+      </form>
+      {formError && <p>{formError}</p>}
+
       <DataTable columns={columns} rows={list.items} />
+
+      <ConfirmModal
+        open={itemToDelete !== null}
+        message={`Retirer "${itemToDelete?.ingredient.name}" de la liste ?`}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setItemToDelete(null)}
+      />
     </div>
   );
 }
