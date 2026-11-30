@@ -33,6 +33,43 @@ router.post("", checkRole("ADMIN"), async (req, res) => {
     }
 });
 
+router.get("/:id", async (req, res) => {
+    const ingredient =await Ingredient.findByPk(req.params.id);
+    if (!ingredient) return res.sendStatus(404);
+    res.json(ingredient);});
+
+router.patch("/:id", checkRole("ADMIN"),async(req,res)=> {
+    const ingredient =await Ingredient.findByPk(req,params.id);
+    if (!ingredient) return res.sendStatus(404);
+
+    const { name, unit } = req.body;
+    try {
+        await ingredient.update({ name, unit });
+        res.json(ingredient);
+    } catch (error) {
+        if (error.name === "SequelizeUniqueConstraintError") {
+            return res.status(409).json({ erreur: "cet ingredient existe deja" });
+        }
+        if (error.name === "SequelizeValidationError") {
+            return res.status(422).json({ erreur: "donnees invalides" });
+        }
+        console.error(error);
+        res.sendStatus(500);
+    }
+});
+
+router.delete("/:id", checkRole("ADMIN"), async (req, res) => {
+    const nbDeleted = await Ingredient.destroy({
+        where: { id: req.params.id }
+    });
+
+    if (!nbDeleted) return res.sendStatus(404);
+    res.sendStatus(204);
+});
+
+
+
+
 
 
 
