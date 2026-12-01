@@ -73,7 +73,7 @@ function App() {
         {user.role === 'ADMIN' && <button onClick={() => setPage('admin')}>Administration</button>}
       </nav>
 
-      {page === 'listes' && <ShoppingLists />}
+      {page === 'listes' && <ShoppingLists user={user} />}
       {page === 'admin' && user.role === 'ADMIN' && <Admin user={user} />}
     </div>
   )

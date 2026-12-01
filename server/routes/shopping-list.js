@@ -2,7 +2,7 @@ import { Router } from "express";
 import ShoppingList from "../models/shopping_list.js";
 import ShoppingListItem from "../models/shopping_list_item.js";
 import checkAuth from "../middlewares/check-auth.js";
-
+import User from "../models/user.js";
 const router = new Router();
 
 
@@ -22,7 +22,12 @@ function canAccess(list, user) {
 
 router.get("/", async (req, res) => {
   const where = req.user.role === "ADMIN" ? {} : { ownerId: req.user.id };
-  const lists = await ShoppingList.findAll({ where, order: [["createdAt", "DESC"]] });
+  const lists = await ShoppingList.findAll({
+    where,
+    order: [["createdAt", "DESC"]],
+    include: { model: User, as: "owner", attributes: ["id", "username"] },
+
+  });
   res.json(lists);
 });
 

@@ -3,7 +3,12 @@ import DataTable from "../components/DataTable";
 import ConfirmModal from "../components/ConfirmModal";
 import ShoppingListDetail from "./ShoppingListDetail";
 
-export default function ShoppingLists() {
+
+
+
+
+
+export default function ShoppingLists({user}) {
   const [lists, setLists] = useState();
   const [error, setError] = useState(null);
   const [listToDelete, setListToDelete] = useState(null);
@@ -11,6 +16,12 @@ export default function ShoppingLists() {
   const [newName, setNewName] = useState("");
   const [formError, setFormError] = useState(null);
   const [selectedListId, setSelectedListId] = useState(null);
+
+
+
+
+
+
 
   useEffect(() => {
     fetch("/api/shopping-lists", {
@@ -23,6 +34,12 @@ export default function ShoppingLists() {
       .then((data) => setLists(data))
       .catch(() => setError("Impossible de charger les listes (es-tu connecté ?)"));
   }, [token]);
+
+
+
+
+
+
 
   function handleConfirmDelete() {
     fetch("/api/shopping-lists/" + listToDelete.id, {
@@ -55,8 +72,16 @@ export default function ShoppingLists() {
     });
   }
 
+
+
+
+
+
   const columns = [
     { key: "name", label: "Nom" },
+    ...(user?.role === "ADMIN" 
+    ? [{ key: "owner", label: "Propriétaire", render: (list) => list.owner?.username ?? "vous" }]
+    : []),
     {
       key: "createdAt",
       label: "Créée le",
@@ -74,12 +99,21 @@ export default function ShoppingLists() {
     },
   ];
 
+
+
+
+
+
+
   if (error) return <p>{error}</p>;
   if (lists === undefined) return <p>Chargement...</p>;
 
   if (selectedListId) {
     return <ShoppingListDetail listId={selectedListId} onBack={() => setSelectedListId(null)} />;
   }
+
+
+
 
 
   return (
