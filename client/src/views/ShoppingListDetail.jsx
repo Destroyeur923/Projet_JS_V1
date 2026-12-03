@@ -11,6 +11,8 @@ export default function ShoppingListDetail({ listId, onBack }) {
   const [formError, setFormError] = useState(null);
   const [itemToDelete, setItemToDelete] = useState(null);
   const token = localStorage.getItem("token");
+  const [recipes, setRecipes] = useState([]);
+  const [selectedRecipeId, setSelectedRecipeId] = useState("");
 
   useEffect(() => {
     fetch("/api/shopping-lists/" + listId, {
@@ -28,6 +30,12 @@ export default function ShoppingListDetail({ listId, onBack }) {
     })
       .then((response) => response.json())
       .then((data) => setIngredients(data));
+
+    fetch("/api/recipes", {
+      headers: { Authorization: "Bearer " + token },
+    })
+      .then((response) => response.json())
+      .then((data) => setRecipes(data));
   }, [listId, token]);
 
   function handleToggle(item) {
@@ -67,6 +75,44 @@ export default function ShoppingListDetail({ listId, onBack }) {
     });
   }
 
+
+
+
+
+
+
+
+    function handleAddRecipe(event) {
+    event.preventDefault();
+    if (!selectedRecipeId) return;
+    fetch(`/api/shopping-lists/${listId}/from-recipe/${selectedRecipeId}`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    }).then((response) => {
+      if (response.status !== 201) {
+        setFormError("Impossible d'ajouter cette recette.");
+        return;
+      }
+      // on recharge la liste pour avoir les nouveaux articles avec leur ingredient
+      fetch("/api/shopping-lists/" + listId, {
+        headers: { Authorization: "Bearer " + token },
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          setList(data);
+          setSelectedRecipeId("");
+          setFormError(null);
+        });
+    });
+  }
+
+
+
+
+
+
+
+
   function handleConfirmDelete() {
     fetch(`/api/shopping-lists/${listId}/items/${itemToDelete.id}`, {
       method: "DELETE",
@@ -81,6 +127,13 @@ export default function ShoppingListDetail({ listId, onBack }) {
       setItemToDelete(null);
     });
   }
+
+
+
+
+
+
+
 
   const columns = [
     {
@@ -106,6 +159,7 @@ export default function ShoppingListDetail({ listId, onBack }) {
   if (error) return <p>{error} <button onClick={onBack}>Retour</button></p>;
   if (list === undefined) return <p>Chargement...</p>;
 
+
   return (
     <div>
       <button onClick={onBack}>← Retour</button>
@@ -129,6 +183,18 @@ export default function ShoppingListDetail({ listId, onBack }) {
           onChange={(e) => setNewQuantity(e.target.value)}
         />
         <button type="submit">Ajouter</button>
+      </form>
+      
+      <form onSubmit={handleAddRecipe}>
+        <select value={selectedRecipeId} onChange={(e) => setSelectedRecipeId(e.target.value)}>
+          <option value="">-- Recette --</option>
+          {recipes.map((recipe) => (
+            <option key={recipe.id} value={recipe.id}>
+              {recipe.title}
+            </option>
+          ))}
+        </select>
+        <button type="submit">Ajouter les ingrédients de la recette</button>
       </form>
       {formError && <p>{formError}</p>}
 
