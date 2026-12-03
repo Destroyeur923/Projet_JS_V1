@@ -3,6 +3,8 @@ import ShoppingList from "../models/shopping_list.js";
 import ShoppingListItem from "../models/shopping_list_item.js";
 import checkAuth from "../middlewares/check-auth.js";
 import User from "../models/user.js";
+import Recipe from "../models/recipe.js";
+import "../models/recipe_ingredient.js";
 const router = new Router();
 
 
@@ -132,6 +134,32 @@ router.delete("/:id/items/:itemId", async (req, res) => {
   if (!item) return res.sendStatus(404);
   await item.destroy();
   res.sendStatus(204);
+});
+
+router.param("recipeId", (req, res, next, recipeId) => {
+  if (!UUID_REGEX.test(recipeId)) return res.sendStatus(422);
+  next();
+});
+
+// ajoute tous les ingredients d'une recette dans la liste
+router.post("/:id/from-recipe/:recipeId", async (req, res) => {
+  const list = await ShoppingList.findByPk(req.params.id);
+  if (!list || !canAccess(list, req.user)) return res.sendStatus(404);
+
+  const recipe = await Recipe.findByPk(req.params.recipeId, { include: "ingredients" });
+  const canRead =
+    recipe &&
+    (recipe.isPublic || recipe.ownerId === req.user.id || req.user.role === "ADMIN");
+  if (!canRead) return res.sendStatus(404);
+
+  const items = await ShoppingListItem.bulkCreate(
+    recipe.ingredients.map((ingredient) => ({
+      shoppingListId: list.id,
+      ingredientId: ingredient.id,
+      quantity: ingredient.RecipeIngredient.quantity,
+    }))
+  );
+  res.status(201).json(items);
 });
 
 export default router;
