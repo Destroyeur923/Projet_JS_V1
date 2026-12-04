@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import Button from "../components/Button";
 import ConfirmModal from "../components/ConfirmModal";
+import RecipeDetail from "./RecipeDetail";
 const DEFAULT_ITEM = {
     title: "",
     description: "",
@@ -12,6 +13,7 @@ export default function Recipes({ user }) {
     const [editItem, setEditItem] = useState(null);
     const [addItem, setAddItem] = useState(DEFAULT_ITEM);
     const [deleteItem, setDeleteItem] = useState(null);
+    const [selectedId, setSelectedId] = useState(null);
     const authorization = "Bearer " + localStorage.getItem("token");
 
     useEffect(() => {
@@ -81,6 +83,10 @@ export default function Recipes({ user }) {
 
     if (recipes === undefined) return <p>Chargement...</p>;
 
+    if (selectedId) {
+        return <RecipeDetail recipeId={selectedId} user={user} onBack={() => setSelectedId(null)} />;
+    }
+
     return <>
         <h2>Recettes</h2>
         <table>
@@ -104,6 +110,7 @@ export default function Recipes({ user }) {
                         <td>{recipe.steps}</td>
                         <td>{recipe.isPublic ? "oui" : "non"}</td>
                         <td>
+                            <Button content="Ouvrir" onClick={() => setSelectedId(recipe.id)} />
                             {canEdit(recipe) && <>
                                 {editItem?.id === recipe.id && <Button content="Cancel" onClick={() => setEditItem(null)} />}
                                 {editItem?.id !== recipe.id && <Button content="Edit" onClick={() => setEditItem({ ...recipe })} />}
