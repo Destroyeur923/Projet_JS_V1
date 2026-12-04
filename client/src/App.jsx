@@ -4,6 +4,7 @@ import Login from './views/Login'
 import ShoppingLists from './views/ShoppingLists'
 import Admin from './views/Admin'
 import Ingredients from './views/Ingredients'
+import Recipes from './views/Recipes'
 
 
 function App() {
@@ -71,11 +72,13 @@ function App() {
 
       <nav>
         <button onClick={() => setPage('listes')}>Mes listes</button>
+        <button onClick={() => setPage('recettes')}>Recettes</button>
         <button onClick={() => setPage('ingredients')}>Ingredients</button>
         {user.role === 'ADMIN' && <button onClick={() => setPage('admin')}>Administration</button>}
       </nav>
       
       {page === 'listes' && <ShoppingLists user={user} />}
+      {page === 'recettes' && <Recipes user={user} />}
       {page === 'ingredients' && <Ingredients user={user} />}
 
       {page === 'admin' && user.role === 'ADMIN' && <Admin user={user} />}
