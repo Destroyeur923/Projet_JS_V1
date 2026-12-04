@@ -1,0 +1,81 @@
+
+
+
+.login {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login h1 {
+  margin-bottom: 28px;
+}
+
+
+
+.login-carte {
+  width: 320px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+}
+
+
+
+
+.login-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+
+
+.login-champ label {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.login-champ input {
+  width: 100%;
+}
+
+.login-valider {
+  width: 100%;
+  margin-top: 6px;
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+
+
+.login-valider:hover {
+  opacity: 0.9;
+}
+
+
+
+.login-message {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+
+
+
+.login-bascule {
+  margin-top: 18px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: var(--texte-doux);
+  text-decoration: underline;
+}

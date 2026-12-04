@@ -62,7 +62,7 @@ function App() {
 
 
   return (
-    <div>
+    <div className="app">
       <h1>Recettes et liste de courses</h1>
 
       <p>
